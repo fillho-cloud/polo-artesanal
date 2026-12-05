@@ -90,6 +90,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(30px,6vw,46px);lin
   <div class="sugg" id="sugg" aria-label="Outros boxes que começam com o número digitado"></div>
 
   <section id="out"></section>
+  <footer class="sair"><button type="button" id="logout">Sair e esquecer a senha neste aparelho</button></footer>
 </main>
 
 <style>
@@ -343,6 +344,9 @@ update("");
 #lock label.rem input{width:20px;height:20px;accent-color:var(--accent)}
 #lock button{font:700 17px var(--body);padding:14px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-ink);cursor:pointer;min-height:50px}
 #lock button:disabled{opacity:.6}
+.sair{display:flex;justify-content:center;padding-top:8px}
+#logout{font:600 15px var(--body);color:var(--ink2);background:transparent;border:1px solid var(--line);border-radius:12px;padding:12px 18px;min-height:48px;cursor:pointer}
+#logout:hover{color:var(--warn);border-color:var(--warn)}
 #lockmsg{min-height:1.3em;color:var(--warn);font-size:14px;font-weight:600}
 </style>
 <div id="lock">
@@ -369,6 +373,7 @@ const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a)));
 async function derive(pw){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
   return crypto.subtle.deriveKey({name:"PBKDF2",salt:u8(ENC.s),iterations:ENC.n,hash:"SHA-256"},k,{name:"AES-GCM",length:256},true,["decrypt"])}
 async function open_(key){const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:u8(ENC.i)},key,u8(ENC.c));return JSON.parse(new TextDecoder().decode(pt))}
+document.getElementById("logout").addEventListener("click",()=>{try{localStorage.removeItem(LK)}catch(_){}location.replace(location.pathname+"?sair="+Date.now())});
 function start(p){document.getElementById("lock").remove();boot(p.D,p.F)}
 (async()=>{
   try{const raw=localStorage.getItem(LK);if(raw){const key=await crypto.subtle.importKey("raw",u8(raw),{name:"AES-GCM"},true,["decrypt"]);start(await open_(key));return}}catch(e){try{localStorage.removeItem(LK)}catch(_){}}
